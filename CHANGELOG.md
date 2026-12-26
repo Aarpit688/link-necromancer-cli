@@ -4,6 +4,10 @@ All notable changes to this project are listed here. The format is based on [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- In shell code blocks, the address in `eval "$(curl …)"`, `source <(curl …)` and `. <(curl …)` is checked and labelled `Runs code`. Before, these commands were not recognised. (#105)
+
 ## [1.0.7] - 2026-12-26
 
 ### Fixed

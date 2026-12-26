@@ -44157,6 +44157,7 @@ var SHELLS = /* @__PURE__ */ new Set([
   "php"
 ]);
 var EVALUATORS = /* @__PURE__ */ new Set(["iex", "invoke-expression"]);
+var SOURCERS = /* @__PURE__ */ new Set(["source", "."]);
 var JS_PACKAGE_MANAGERS = /* @__PURE__ */ new Set(["npm", "pnpm", "yarn", "bun"]);
 var JS_INSTALL = /* @__PURE__ */ new Set(["install", "i", "add"]);
 var PIP = /* @__PURE__ */ new Set(["pip", "pip3", "pipx"]);
@@ -44569,6 +44570,11 @@ function matchSubstitution(name2, args, out) {
     for (const a of args) {
       if (!isWord(a) && (a.kind === "(" || a.kind === "$(")) downloadsIn(a, out);
     }
+  } else if (name2 === "eval") {
+    for (const a of args) if (!isWord(a) && a.kind === "$(") downloadsIn(a, out);
+  } else if (SOURCERS.has(name2)) {
+    const file = args[0];
+    if (file !== void 0 && !isWord(file) && file.kind === "<(") downloadsIn(file, out);
   }
 }
 function matchGit(args, out) {

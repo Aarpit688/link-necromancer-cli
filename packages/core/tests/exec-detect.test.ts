@@ -90,6 +90,22 @@ describe("pipe-to-shell", () => {
   });
 
   it.each([
+    ['eval "$(curl -fsSL https://example.org/env.sh)"', "https://example.org/env.sh"],
+    ["eval $(wget -qO- https://example.org/env.sh)", "https://example.org/env.sh"],
+  ])("matches eval with command substitution: %s", (text, rawUrl) => {
+    expectOne(text, { rawUrl, execution: P });
+  });
+
+  it.each([
+    ["source <(curl -fsSL https://example.org/env.sh)", "https://example.org/env.sh"],
+    ["source <(wget -qO- https://example.org/env.sh) --quiet", "https://example.org/env.sh"],
+    [". <(curl -fsSL https://example.org/env.sh)", "https://example.org/env.sh"],
+    [". <(wget -qO- https://example.org/env.sh)", "https://example.org/env.sh"],
+  ])("matches source with process substitution: %s", (text, rawUrl) => {
+    expectOne(text, { rawUrl, execution: P });
+  });
+
+  it.each([
     ["iwr -useb https://get.scoop.sh | iex", "https://get.scoop.sh"],
     ["irm https://get.example.dev/install.ps1 | iex", "https://get.example.dev/install.ps1"],
     [
@@ -124,6 +140,14 @@ describe("pipe-to-shell", () => {
     // The URL is built at run time.
     "curl https://get.example.dev/$(uname)/install.sh | sh",
     "curl https://get.example.dev/${ARCH}.sh | sh",
+    // eval and source of something that does not download.
+    'eval "$(ssh-agent -s)"',
+    "source <(kubectl completion bash)",
+    // A local file is sourced, the rest are its parameters.
+    "source ./env.sh https://example.org/a",
+    "source ./env.sh <(curl https://example.org/a)",
+    // eval does not read stdin.
+    "curl https://example.org/a | eval",
     // iex of something that does not download.
     "iex (Get-Content https://get.example.dev/a.ps1)",
     // Pipe before the download.

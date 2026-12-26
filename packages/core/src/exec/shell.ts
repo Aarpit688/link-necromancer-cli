@@ -66,6 +66,8 @@ const SHELLS: ReadonlySet<string> = new Set([
   "php",
 ]);
 const EVALUATORS: ReadonlySet<string> = new Set(["iex", "invoke-expression"]);
+/** Shell built-ins that run a file in the current shell. */
+const SOURCERS: ReadonlySet<string> = new Set(["source", "."]);
 const JS_PACKAGE_MANAGERS: ReadonlySet<string> = new Set(["npm", "pnpm", "yarn", "bun"]);
 const JS_INSTALL: ReadonlySet<string> = new Set(["install", "i", "add"]);
 const PIP: ReadonlySet<string> = new Set(["pip", "pip3", "pipx"]);
@@ -589,6 +591,13 @@ function matchSubstitution(name: string, args: Item[], out: Found[]): void {
     for (const a of args) {
       if (!isWord(a) && (a.kind === "(" || a.kind === "$(")) downloadsIn(a, out);
     }
+  } else if (name === "eval") {
+    // Not in EVALUATORS: `curl … | eval` does not run the download.
+    for (const a of args) if (!isWord(a) && a.kind === "$(") downloadsIn(a, out);
+  } else if (SOURCERS.has(name)) {
+    // Only the first argument is run. The others are its parameters.
+    const file = args[0];
+    if (file !== undefined && !isWord(file) && file.kind === "<(") downloadsIn(file, out);
   }
 }
 
